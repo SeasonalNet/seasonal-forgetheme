@@ -2,8 +2,11 @@
 
 import argparse
 import base64
+import binascii
 import hashlib
 import io
+import struct
+import zlib
 from pathlib import Path
 
 from PIL import Image, __version__
@@ -22,9 +25,25 @@ HASHES = {
 
 
 def png(image):
-    output = io.BytesIO()
-    image.save(output, format="PNG", optimize=False, compress_level=9)
-    return output.getvalue()
+    """Encode RGBA PNG bytes without platform-dependent libpng output."""
+    if image.mode != "RGBA":
+        raise ValueError("PNG encoder requires RGBA input")
+    raw = b"".join(
+        b"\0" + image.crop((0, y, image.width, y + 1)).tobytes()
+        for y in range(image.height)
+    )
+    compressed = zlib.compress(raw, level=0)
+
+    def chunk(kind, data):
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", binascii.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    header = struct.pack(">IIBBBBB", image.width, image.height, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", compressed) + chunk(b"IEND", b"")
 
 
 def svg_wrapper(data):

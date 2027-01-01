@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import signal
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -14,6 +15,7 @@ DESTINATION = Path(__file__).resolve().parents[1] / ".cache/theme-catppuccin-moc
 FORGEJO_URL = "https://codeberg.org/forgejo/forgejo/releases/download/v15.0.15/forgejo-15.0.15-linux-amd64"
 FORGEJO_SHA256 = "aa6bd5f5705836f849205bf9784a57e6beb44320b6ba3f0cb7c6174ca7d64921"
 FORGEJO_DESTINATION = Path(__file__).resolve().parents[1] / ".cache/forgejo-15.0.15-linux-amd64"
+PREPARATION_TIMEOUT_SECONDS = 120
 
 
 class Response(Protocol):
@@ -36,6 +38,7 @@ def install_verified(
             print(f"Verified cached browser fixture: {destination}")
             return
 
+    print(f"Preparing {label}...", flush=True)
     response = opener(url, timeout=30)
     try:
         data = response.read(maximum_size + 1)
@@ -82,5 +85,16 @@ def prepare_forgejo(
 
 
 if __name__ == "__main__":
-    prepare()
-    prepare_forgejo()
+    def timeout_handler(_signum, _frame):
+        raise TimeoutError(
+            f"Browser fixture preparation timed out after "
+            f"{PREPARATION_TIMEOUT_SECONDS} seconds"
+        )
+
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(PREPARATION_TIMEOUT_SECONDS)
+    try:
+        prepare()
+        prepare_forgejo()
+    finally:
+        signal.alarm(0)
