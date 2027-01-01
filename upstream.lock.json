@@ -1,0 +1,15 @@
+{
+  "version": "15.0.15",
+  "linux_amd64_sha256": "aa6bd5f5705836f849205bf9784a57e6beb44320b6ba3f0cb7c6174ca7d64921",
+  "files": {
+    "templates/home.tmpl": "810cd90701bf38f7c59781e01c7c3c6ce29f44662bb3147076489a55d535f2a1",
+    "templates/base/head.tmpl": "e2e5245fdcfafd5e5c835d27f0ba69f7f541a01bebba7337994b7b270b94b830",
+    "templates/base/head_style.tmpl": "3afb35a7726a20d67d5c3e2e0f619b87869b67922c472448332bde5e3ab74b5c",
+    "templates/base/head_navbar.tmpl": "2295d5680d12c4fd57b8718b43b01eb607989acb0571a205bb2ee33b3a7e094c",
+    "templates/base/footer.tmpl": "99484944d0954677be3cd85db438e281430006909b9a8475dd462f9333b7f26f",
+    "templates/base/footer_content.tmpl": "84ae5916b2f68a4d3e986efcc01bb1d9f0a197fba2251e20fcd6c72b7fdc9e29",
+    "web_src/css/themes/theme-forgejo-dark.css": "45c6b2106e9982ccf935b24fee72cd6e740f2ddd8e8022ccca6ffdb6fb1cfe5c",
+    "web_src/css/themes/theme-forgejo-light.css": "9c742b286ad95647d3e5e6b5a7d4b231396f9ba0726c811330884f4ed3c087ba",
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+  }
+}

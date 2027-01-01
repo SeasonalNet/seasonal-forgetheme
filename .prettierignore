@@ -1,0 +1,21 @@
+assets/
+custom/public/assets/img/
+pnpm-lock.yaml
+LICENSE
+LICENSES/
+plan/
+
+# Sandbox-injected home dotfiles are not project sources.
+.bash_profile
+.bashrc
+.gitconfig
+.gitmodules
+.idea
+.mcp.json
+.profile
+.ripgreprc
+.vscode
+.zprofile
+.zshrc
+.claude/agents
+.claude/commands

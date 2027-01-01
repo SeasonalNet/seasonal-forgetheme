@@ -1,0 +1,162 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ forgejo.ref_name }}
+  REPO: ${{ forgejo.repository }}
+  API: ${{ forgejo.api_url }}
+
+jobs:
+  regular:
+    runs-on: [docker, normal, general]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Install tooling
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 python3-venv \
+            python3-pip curl ca-certificates
+          python3 -m venv .venv-bootstrap
+          . .venv-bootstrap/bin/activate
+          python -m pip install --upgrade pip uv==0.14.0
+          .venv-bootstrap/bin/uv python install 3.15.3
+          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
+          . .venv/bin/activate
+          .venv-bootstrap/bin/uv sync --locked --group dev
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+      - name: Regular gates
+        run: |
+          umask 0022
+          . .venv/bin/activate
+          make version
+          make quality
+          make test
+          make compatibility
+
+  docker:
+    runs-on: [docker, normal, builder]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Install tooling
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 python3-venv \
+            python3-pip curl ca-certificates
+          python3 -m venv .venv-bootstrap
+          . .venv-bootstrap/bin/activate
+          python -m pip install --upgrade pip uv==0.14.0
+          .venv-bootstrap/bin/uv python install 3.15.3
+          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
+          . .venv/bin/activate
+          .venv-bootstrap/bin/uv sync --locked --group dev
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+      - name: OCI image gate
+        run: |
+          umask 0022
+          . .venv/bin/activate
+          make deploy-image
+          image_tag="$$(python3 tools/version.py --docker-tag)"
+          docker run --rm "seasonal-forgetheme-deploy:${image_tag}" version
+      - name: Docker browser gates
+        run: |
+          umask 0022
+          . .venv/bin/activate
+          make test-browser
+          make test-browser-subpath
+
+  security:
+    runs-on: [docker, normal, general]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Install tooling and Gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 python3-venv \
+            python3-pip curl ca-certificates tar
+          python3 -m venv .venv-bootstrap
+          . .venv-bootstrap/bin/activate
+          python -m pip install --upgrade pip uv==0.14.0
+          .venv-bootstrap/bin/uv python install 3.15.3
+          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
+          . .venv/bin/activate
+          .venv-bootstrap/bin/uv sync --locked --group dev
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          GITLEAKS_URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          GITLEAKS_FILE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL "${GITLEAKS_URL}/${GITLEAKS_FILE}" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          install /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Security gates
+        run: |
+          umask 0022
+          . .venv/bin/activate
+          make security
+
+  release:
+    needs: [regular, docker, security]
+    runs-on: [docker, normal, general]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Install tooling and build assets
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 python3-venv \
+            python3-pip curl ca-certificates
+          python3 -m venv .venv-bootstrap
+          . .venv-bootstrap/bin/activate
+          python -m pip install --upgrade pip uv==0.14.0
+          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
+          . .venv/bin/activate
+          .venv-bootstrap/bin/uv sync --locked --group dev
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          make package
+      - name: Create Forgejo release
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          set -eu
+          release_id="$(curl -fsS -X POST "${API}/repos/${REPO}/releases" \
+            -H "Authorization: token ${FORGEJO_TOKEN}" \
+            -H 'Content-Type: application/json' \
+            -d "{\"tag_name\":\"${TAG}\",\"name\":\"${TAG}\"}" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')"
+          for asset in dist/*; do
+            curl -fsS -X POST \
+              -H "Authorization: token ${FORGEJO_TOKEN}" \
+              -F "attachment=@${asset}" \
+              "${API}/repos/${REPO}/releases/${release_id}/assets?name=\
+              $(basename "${asset}")"
+          done

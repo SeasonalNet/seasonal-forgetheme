@@ -1,0 +1,14 @@
+[project]
+name = "seasonal-forgetheme"
+# Placeholder required by uv for virtual projects; NOT authoritative.
+# Release version is derived from Git tags by tools/version.py.
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["Pillow==12.3.0"]
+
+[tool.uv]
+package = false
+required-version = "==0.14.0"

@@ -1,0 +1,20 @@
+; Merge individual keys into the existing configuration; never replace app.ini.
+APP_NAME = SeasonalForge
+
+[ui]
+DEFAULT_THEME = seasonal-dark
+; Append seasonal-dark,seasonal-light to YOUR COMPLETE EXISTING THEMES list.
+; Keep existing themes (including Catppuccin) and user preferences.
+; THEMES = <existing comma-separated list>,seasonal-dark,seasonal-light
+
+[ui.meta]
+AUTHOR = SeasonalNet
+DESCRIPTION = SeasonalNet’s public software forge.
+
+[server]
+; Keep home if already configured; confirm the current landing policy first.
+; LANDING_PAGE = home
+
+[other]
+; Optional presentation change requiring operator approval:
+; SHOW_FOOTER_TEMPLATE_LOAD_TIME = false

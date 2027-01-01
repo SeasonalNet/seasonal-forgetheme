@@ -1,0 +1,22 @@
+# Integration example only. Merge into the existing Forgejo Compose stack after
+# verifying the actual Forgejo UID/GID, CustomPath, labels and service name.
+services:
+  forgetheme:
+    image: registry.lan.seasonalnet.org/seasonalnet/seasonal-forgetheme:0.1.0
+    command: ["install", "--target", "/target", "--state", "/state"]
+    restart: "no"
+    network_mode: none
+    read_only: true
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - /var/lib/moonsrv/forgejo/gitea/custom/public:/target/public:rw
+      - /var/lib/moonsrv/forgejo/gitea/custom/templates:/target/templates:rw
+      - /var/lib/moonsrv/forgejo/theme-state:/state:rw
+
+  forgejo:
+    # Keep the existing image, mounts, networks, ports and healthcheck here.
+    depends_on:
+      forgetheme:
+        condition: service_completed_successfully

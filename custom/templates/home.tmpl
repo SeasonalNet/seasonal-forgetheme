@@ -1,0 +1,19 @@
+{{/* Adapted from Forgejo v15.0.15 templates/home.tmpl; see NOTICE.md. */}}
+{{template "base/head" .}}
+<main class="page-content sf-home" aria-labelledby="sf-title" lang="en">
+	<div class="sf-intro">
+		<div class="sf-wordmark">
+			<img class="sf-wordmark-light" src="{{AssetUrlPrefix}}/img/seasonalforge/wordmark-black.png" width="800" height="200" alt="SeasonalNet" fetchpriority="high">
+			<img class="sf-wordmark-dark" src="{{AssetUrlPrefix}}/img/seasonalforge/wordmark-white.png" width="800" height="200" alt="SeasonalNet" fetchpriority="high">
+		</div>
+		<h1 id="sf-title">SeasonalForge</h1>
+		<p class="sf-description">SeasonalNet’s public software forge.</p>
+		<div class="sf-actions">
+			<a class="sf-action sf-action-primary" href="{{AppSubUrl}}/explore/repos">Browse repositories</a>
+			{{if not .IsSigned}}
+			<a class="sf-action" href="{{AppSubUrl}}/user/login">{{ctx.Locale.Tr "sign_in"}}</a>
+			{{end}}
+		</div>
+	</div>
+</main>
+{{template "base/footer" .}}

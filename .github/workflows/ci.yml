@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - uses: astral-sh/setup-uv@v4
+        with:
+          uv-version: 0.14.0
+      - name: Install dependencies
+        run: |
+          set -eu
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          uv sync --locked --group dev
+      - name: Regular gates
+        run: |
+          set -eu
+          make version
+          make quality
+          make test
+          make compatibility
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - uses: astral-sh/setup-uv@v4
+        with:
+          uv-version: 0.14.0
+      - name: Install dependencies
+        run: |
+          set -eu
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+          uv sync --locked --group dev
+      - name: OCI image gate
+        run: |
+          set -eu
+          make deploy-image
+          image_tag="$$(python3 tools/version.py --docker-tag)"
+          docker run --rm "seasonal-forgetheme-deploy:${image_tag}" version
+      - name: Docker browser gates
+        run: |
+          set -eu
+          make test-browser
+          make test-browser-subpath

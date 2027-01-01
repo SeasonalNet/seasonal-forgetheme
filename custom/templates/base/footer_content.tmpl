@@ -1,0 +1,75 @@
+{{/* Adapted from Forgejo v15.0.15 templates/base/footer_content.tmpl; see NOTICE.md. */}}
+<footer class="sf-footer" aria-label="{{ctx.Locale.Tr "aria.footer"}}">
+	<div class="sf-footer-inner">
+		<div class="sf-footer-grid">
+			<div class="sf-footer-brand" lang="en">
+				<strong>SeasonalNet</strong>
+				<p>A personal platform for everything Seasonal.</p>
+				{{if ShowFooterPoweredBy}}
+				<div class="sf-powered-by">
+					<span>Powered by</span>
+					<a class="sf-forgejo" href="https://forgejo.org/" aria-label="Forgejo">
+						<img class="sf-forgejo-light" src="{{AssetUrlPrefix}}/img/seasonalforge/forgejo-black.png" width="48" height="48" alt="" aria-hidden="true" loading="lazy">
+						<img class="sf-forgejo-dark" src="{{AssetUrlPrefix}}/img/seasonalforge/forgejo-white.png" width="48" height="48" alt="" aria-hidden="true" loading="lazy">
+						<span>Forgejo</span>
+					</a>
+					<a class="sf-modifications" href="https://git.seasonalnet.org/SeasonalNet/seasonal-forgetheme">with modifications</a>
+				</div>
+				{{end}}
+			</div>
+			<div>
+				<h2 class="sf-footer-heading" lang="en">Links</h2>
+				<nav class="sf-footer-links" aria-label="SeasonalNet links" lang="en">
+					<a href="https://www.seasonalnet.org/">Home</a>
+					<a href="https://docs.seasonalnet.org/">Docs</a>
+					<a href="https://pbx.seasonalnet.org/">PBX</a>
+					<a href="https://radio.seasonalnet.org/">Radio</a>
+					<a href="https://grafana.seasonalnet.org/">Grafana</a>
+					<a href="https://git.seasonalnet.org/">Git</a>
+					<a href="https://prov.seasonalnet.org/">Provision</a>
+				</nav>
+			</div>
+			<div>
+				<h2 class="sf-footer-heading" lang="en">Policies</h2>
+				<nav class="sf-footer-links" aria-label="SeasonalNet policies" lang="en">
+					{{template "custom/extra_links_footer" .}}
+				</nav>
+			</div>
+			<div lang="en">
+				<h2 class="sf-footer-heading">Notes</h2>
+				<p>Built to be fast, boring, and resilient.</p>
+			</div>
+		</div>
+		<div class="sf-footer-bottom">
+			<div class="sf-footer-software" aria-label="{{ctx.Locale.Tr "aria.footer.software"}}">
+				<span class="sf-copyright" lang="en">© {{.PageStartTime.Year}} SeasonalNet</span>
+				{{if (or .ShowFooterVersion .PageIsAdmin)}}
+				<span>{{ctx.Locale.Tr "version"}}:
+					{{if .IsAdmin}}<a href="{{AppSubUrl}}/admin/config">{{AppVerNoMetadata}}</a>{{else}}{{AppVerNoMetadata}}{{end}}
+				</span>
+				{{end}}
+				{{if and .TemplateLoadTimes ShowFooterTemplateLoadTime}}
+				<span>{{ctx.Locale.Tr "page"}}: <strong>{{LoadTimes .PageStartTime}}</strong>
+				{{ctx.Locale.Tr "template"}}{{if .TemplateName}} {{.TemplateName}}{{end}}: <strong>{{call .TemplateLoadTimes}}</strong></span>
+				{{end}}
+			</div>
+			<div class="sf-footer-controls" aria-label="{{ctx.Locale.Tr "aria.footer.links"}}">
+				<a href="{{AssetUrlPrefix}}/licenses.txt">{{ctx.Locale.Tr "licenses"}}</a>
+				{{if .EnableSwagger}}<a href="{{AppSubUrl}}/api/swagger">API</a>{{end}}
+				<div class="ui dropdown upward language" aria-label="Language">
+					<input type="hidden" name="language" value="{{ctx.Locale.Lang}}">
+					<span class="flex-text-inline">{{svg "octicon-globe" 14}} {{ctx.Locale.LangName}}</span>
+					<div class="menu language-menu">
+						{{range .AllLangs}}
+						<a lang="{{.Lang}}" data-value="{{.Lang}}" data-url="{{AppSubUrl}}/?lang={{.Lang}}" class="item {{if eq ctx.Locale.Lang .Lang}}active selected{{end}}">{{.Name}}</a>
+						{{end}}
+					</div>
+				</div>
+				<span class="sf-service-label" lang="en">SeasonalNet web services</span>
+			</div>
+		</div>
+		{{if ShowFooterPoweredBy}}
+		<small class="sf-logo-credit" lang="en">Forgejo logo by <a href="https://caesarschinas.com/">Caesar Schinas</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</small>
+		{{end}}
+	</div>
+</footer>

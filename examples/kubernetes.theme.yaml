@@ -1,0 +1,45 @@
+---
+# Integration example only. Replace paths, UID/GID and image registry for the
+# target cluster. This Job is intentionally one-shot and does not run Forgejo.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seasonal-forgetheme-install
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: installer
+          image: >-
+            registry.lan.seasonalnet.org/seasonalnet/seasonal-forgetheme:0.1.0
+          args: ["install", "--target", "/target", "--state", "/state"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: custom-public
+              mountPath: /target/public
+            - name: custom-templates
+              mountPath: /target/templates
+            - name: state
+              mountPath: /state
+      volumes:
+        - name: custom-public
+          persistentVolumeClaim:
+            claimName: forgejo-custom-public
+        - name: custom-templates
+          persistentVolumeClaim:
+            claimName: forgejo-custom-templates
+        - name: state
+          persistentVolumeClaim:
+            claimName: forgejo-theme-state
