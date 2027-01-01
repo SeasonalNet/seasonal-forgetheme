@@ -4,6 +4,12 @@ SeasonalNet branding for **Forgejo 15.0.15**: selectable `seasonal-dark` and `se
 
 This is a customization bundle, not a Forgejo fork or a separate web application. It adds no runtime JavaScript, external fonts or API requests. Native navigation, authentication, editors, repository layouts, semantic colors and user theme choices stay with Forgejo.
 
+| Seasonal dark                                                  | Seasonal light                                                   |
+| -------------------------------------------------------------- | ---------------------------------------------------------------- |
+| ![SeasonalForge dark homepage](docs/screenshots/home-dark.png) | ![SeasonalForge light homepage](docs/screenshots/home-light.png) |
+
+Mobile views: [dark](docs/screenshots/home-mobile-dark.png) · [light](docs/screenshots/home-mobile-light.png)
+
 **Status:** source, lockfiles, offline tests and the disposable browser harness are implemented. The baseline browser matrix passed 28/28 tests before the current homepage/footer/icon refinements; rerun it after visual changes and complete staging review before deployment. Do not deploy on the strength of offline checks alone.
 
 ## Contents

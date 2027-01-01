@@ -83,6 +83,18 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn('docker push', body)
             self.assertIn('Published OCI image:', body)
 
+    def test_screenshot_workflow_classifies_and_commits_in_one_job(self):
+        name = ".forgejo/workflows/screenshots.yml"
+        body = text(name)
+        self.assertTrue((ROOT / name).is_file(), name)
+        self.assertIn("tools/classify_scope.py", body)
+        self.assertIn("--output", body)
+        self.assertIn("needs: classify", body)
+        self.assertIn("make test-browser", body)
+        self.assertIn("git add docs/screenshots", body)
+        self.assertIn("git commit -m", body)
+        self.assertIn("git push origin", body)
+
     def test_version_gate_in_ci(self):
         for name in (".forgejo/workflows/ci.yml", ".github/workflows/ci.yml"):
             self.assertIn("make version", text(name))

@@ -1,0 +1,132 @@
+name: README screenshots
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-screenshots
+  cancel-in-progress: false
+
+env:
+  UV: .venv-bootstrap/bin/uv
+
+jobs:
+  classify:
+    name: Classify screenshot scope
+    runs-on: [docker, normal, general]
+    outputs:
+      eligible: ${{ steps.scope.outputs.eligible }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Classify source and artifact state
+        id: scope
+        env:
+          BEFORE: ${{ forgejo.event.before }}
+          HEAD: ${{ forgejo.sha }}
+        shell: bash
+        run: |
+          set -eu
+          base_args=()
+          if [ -n "${BEFORE:-}" ]; then
+            base_args+=(--base "$BEFORE")
+          fi
+          python3 tools/classify_scope.py \
+            "${base_args[@]}" --head "$HEAD" --output "$GITHUB_OUTPUT"
+
+  screenshots:
+    name: Regenerate README screenshots
+    needs: classify
+    if: needs.classify.outputs.eligible == 'true'
+    runs-on: [docker, normal, builder]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ forgejo.ref }}
+      - name: Install Docker CLI and Buildx
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install --yes --no-install-recommends ca-certificates curl
+          install -m 0755 -d /etc/apt/keyrings
+          curl -fsSL https://download.docker.com/linux/debian/gpg \
+            -o /etc/apt/keyrings/docker.asc
+          chmod a+r /etc/apt/keyrings/docker.asc
+          . /etc/os-release
+          test "$ID" = debian
+          printf '%s\n' \
+            "Types: deb" \
+            "URIs: https://download.docker.com/linux/debian" \
+            "Suites: $VERSION_CODENAME" \
+            "Components: stable" \
+            "Architectures: $(dpkg --print-architecture)" \
+            "Signed-By: /etc/apt/keyrings/docker.asc" \
+            > /etc/apt/sources.list.d/docker.sources
+          apt-get update
+          apt-get install --yes --no-install-recommends \
+            docker-ce-cli docker-buildx-plugin
+          docker version
+          docker buildx version
+      - name: Install browser tooling
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 python3-venv \
+            python3-pip curl ca-certificates
+          python3 -m venv .venv-bootstrap
+          . .venv-bootstrap/bin/activate
+          python -m pip install --upgrade pip uv==0.14.0
+          .venv-bootstrap/bin/uv sync --locked --group dev
+          npm install --global --no-fund --no-audit pnpm@12.31.0
+          pnpm install --frozen-lockfile
+      - name: Cache Forgejo browser binary
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .cache/forgejo-15.0.15-linux-amd64
+          key: forgejo-${{ hashFiles('tools/prepare_browser_fixture.py') }}
+          restore-keys: |
+            forgejo-
+      - name: Generate browser screenshots
+        run: |
+          umask 0022
+          set -eu
+          . .venv-bootstrap/bin/activate
+          make test-browser
+      - name: Install selected screenshots
+        run: |
+          set -eu
+          install -d docs/screenshots
+          cp .artifacts/home-seasonal-dark-1440.png \
+            docs/screenshots/home-dark.png
+          cp .artifacts/home-seasonal-light-1440.png \
+            docs/screenshots/home-light.png
+          cp .artifacts/home-seasonal-dark-360.png \
+            docs/screenshots/home-mobile-dark.png
+          cp .artifacts/home-seasonal-light-360.png \
+            docs/screenshots/home-mobile-light.png
+      - name: Commit and push screenshots
+        env:
+          BRANCH: ${{ forgejo.ref_name }}
+        run: |
+          set -eu
+          git config user.name "seasonal-forgetheme screenshots"
+          git config user.email "seasonal-forgetheme-bot@seasonalnet.org"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshot files are already current."
+            exit 0
+          fi
+          git commit -m "docs: refresh README screenshots"
+          git push origin "HEAD:${BRANCH}"
