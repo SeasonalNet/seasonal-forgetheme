@@ -25,6 +25,7 @@ jobs:
           ref: ${{ github.ref }}
       - name: Install Go toolchain
         run: |
+          umask 0022
           set -eu
           curl -fsSL \
             https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
@@ -111,7 +112,7 @@ jobs:
           umask 0022
           . .venv/bin/activate
           make deploy-image
-          image_tag="$$(python3 tools/version.py --docker-tag)"
+          image_tag="$(python3 tools/version.py --docker-tag)"
           docker run --rm "seasonal-forgetheme-deploy:${image_tag}" version
       - name: Docker browser gates
         run: |
