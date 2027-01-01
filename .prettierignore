@@ -1,4 +1,5 @@
 assets/
+.venv-bootstrap/
 custom/public/assets/img/
 pnpm-lock.yaml
 LICENSE
