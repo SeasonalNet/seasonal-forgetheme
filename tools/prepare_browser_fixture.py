@@ -15,7 +15,7 @@ DESTINATION = Path(__file__).resolve().parents[1] / ".cache/theme-catppuccin-moc
 FORGEJO_URL = "https://codeberg.org/forgejo/forgejo/releases/download/v15.0.15/forgejo-15.0.15-linux-amd64"
 FORGEJO_SHA256 = "aa6bd5f5705836f849205bf9784a57e6beb44320b6ba3f0cb7c6174ca7d64921"
 FORGEJO_DESTINATION = Path(__file__).resolve().parents[1] / ".cache/forgejo-15.0.15-linux-amd64"
-PREPARATION_TIMEOUT_SECONDS = 120
+PREPARATION_TIMEOUT_SECONDS = 600
 
 
 class Response(Protocol):

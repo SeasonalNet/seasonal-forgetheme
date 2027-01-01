@@ -114,6 +114,14 @@ jobs:
           make deploy-image
           image_tag="$(python3 tools/version.py --docker-tag)"
           docker run --rm "seasonal-forgetheme-deploy:${image_tag}" version
+      - name: Cache Forgejo browser binary
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .cache/forgejo-15.0.15-linux-amd64
+          key: forgejo-${{ hashFiles('tools/prepare_browser_fixture.py') }}
+          restore-keys: |
+            forgejo-
       - name: Docker browser gates
         run: |
           umask 0022
