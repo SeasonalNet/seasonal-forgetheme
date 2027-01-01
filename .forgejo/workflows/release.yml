@@ -12,6 +12,7 @@ env:
   TAG: ${{ forgejo.ref_name }}
   REPO: ${{ forgejo.repository }}
   API: ${{ forgejo.api_url }}
+  UV: .venv-bootstrap/bin/uv
 
 jobs:
   regular:
@@ -21,6 +22,16 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ forgejo.ref }}
+      - name: Install Go toolchain
+        run: |
+          set -eu
+          curl -fsSL \
+            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
+          rm -rf /opt/go
+          tar -C /opt -xzf /tmp/go.tgz
+          ln -sf /opt/go/bin/go /usr/local/bin/go
+          ln -sf /opt/go/bin/gofmt /usr/local/bin/gofmt
+          go version
       - name: Install tooling
         run: |
           umask 0022
@@ -90,6 +101,16 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ forgejo.ref }}
+      - name: Install Go toolchain
+        run: |
+          set -eu
+          curl -fsSL \
+            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
+          rm -rf /opt/go
+          tar -C /opt -xzf /tmp/go.tgz
+          ln -sf /opt/go/bin/go /usr/local/bin/go
+          ln -sf /opt/go/bin/gofmt /usr/local/bin/gofmt
+          go version
       - name: Install tooling and Gitleaks
         env:
           GITLEAKS_VERSION: 8.30.1
@@ -127,6 +148,16 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ forgejo.ref }}
+      - name: Install Go toolchain
+        run: |
+          set -eu
+          curl -fsSL \
+            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
+          rm -rf /opt/go
+          tar -C /opt -xzf /tmp/go.tgz
+          ln -sf /opt/go/bin/go /usr/local/bin/go
+          ln -sf /opt/go/bin/gofmt /usr/local/bin/gofmt
+          go version
       - name: Install tooling and build assets
         run: |
           umask 0022

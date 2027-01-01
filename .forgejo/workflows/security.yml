@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  UV: .venv-bootstrap/bin/uv
+
 jobs:
   gitleaks:
     runs-on: [docker, normal, general]
@@ -22,6 +25,16 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.ref }}
+      - name: Install Go toolchain
+        run: |
+          set -eu
+          curl -fsSL \
+            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
+          rm -rf /opt/go
+          tar -C /opt -xzf /tmp/go.tgz
+          ln -sf /opt/go/bin/go /usr/local/bin/go
+          ln -sf /opt/go/bin/gofmt /usr/local/bin/gofmt
+          go version
       - name: Install tooling and Gitleaks
         run: |
           umask 0022
@@ -38,10 +51,9 @@ jobs:
           .venv-bootstrap/bin/uv sync --locked --group dev
           npm install --global --no-fund --no-audit pnpm@12.31.0
           pnpm install --frozen-lockfile
-          GITLEAKS_BASE="https://github.com/gitleaks/gitleaks/\
-            releases/download/v${GITLEAKS_VERSION}"
+          GITLEAKS_BASE="https://github.com/gitleaks/gitleaks/releases/download"
           GITLEAKS_FILE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          GITLEAKS_URL="${GITLEAKS_BASE}/${GITLEAKS_FILE}"
+          GITLEAKS_URL="${GITLEAKS_BASE}/v${GITLEAKS_VERSION}/${GITLEAKS_FILE}"
           curl -sSfL "$GITLEAKS_URL" -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
           gitleaks version
