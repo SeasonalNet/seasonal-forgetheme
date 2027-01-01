@@ -1,4 +1,4 @@
-"""CI/security workflows: Forgejo and GitHub, regular + Docker gates."""
+"""CI, release and Gitleaks workflow contracts."""
 
 import unittest
 from pathlib import Path
@@ -24,10 +24,13 @@ class WorkflowTests(unittest.TestCase):
             self.assertTrue((ROOT / name).is_file(), name)
 
     def test_forgejo_labels_follow_policy(self):
-        for name in (".forgejo/workflows/ci.yml", ".forgejo/workflows/security.yml"):
-            body = text(name)
-            self.assertIn("runs-on: [docker, normal, general]", body)
-            self.assertIn("runs-on: [docker, normal, builder]", body)
+        ci = text(".forgejo/workflows/ci.yml")
+        security = text(".forgejo/workflows/security.yml")
+        self.assertIn("runs-on: [docker, normal, general]", ci)
+        self.assertIn("runs-on: [docker, normal, builder]", ci)
+        self.assertIn("runs-on: [docker, normal, general]", security)
+        self.assertNotIn("runs-on: [docker, normal, builder]", security)
+        for body in (ci, security):
             self.assertNotIn("slow", body)
             self.assertNotIn("python314-normal", body)
 
@@ -38,7 +41,10 @@ class WorkflowTests(unittest.TestCase):
     def test_regular_and_docker_gates(self):
         for name in WORKFLOWS:
             body = text(name)
-            # CI runs quality/test directly; security runs them via `make security`.
+            if name.endswith("/security.yml"):
+                self.assertNotIn("make test-browser", body, name)
+                self.assertNotIn("make test-browser-subpath", body, name)
+                continue
             self.assertTrue("make quality" in body or "make security" in body, name)
             self.assertTrue("make test" in body or "make security" in body, name)
             self.assertIn("make test-browser", body, name)
@@ -48,7 +54,9 @@ class WorkflowTests(unittest.TestCase):
         for name in (".forgejo/workflows/security.yml", ".github/workflows/security.yml"):
             body = text(name)
             self.assertIn("GITLEAKS_VERSION: 8.30.1", body)
-            self.assertIn("make security", body)
+            self.assertIn("gitleaks dir . --config .gitleaks.toml", body)
+            self.assertNotIn("make security", body)
+            self.assertNotIn("make test-browser", body)
         self.assertFalse((ROOT / "tools" / "security_scan.py").exists())
 
     def test_security_config_present(self):

@@ -24,6 +24,7 @@ class BrowserFixtureTests(unittest.TestCase):
             with patch.object(FIXTURE, "SHA256", hashlib.sha256(data).hexdigest()):
                 FIXTURE.prepare(destination, opener)
             self.assertEqual(destination.read_bytes(), data)
+            self.assertEqual(destination.stat().st_mode & 0o777, 0o644)
             self.assertEqual(list(destination.parent.iterdir()), [destination])
 
     def test_valid_cache_does_not_download_again(self):

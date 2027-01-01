@@ -56,6 +56,7 @@ def install_verified(
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, destination)
+        destination.chmod(0o644)
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

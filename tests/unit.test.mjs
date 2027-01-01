@@ -127,7 +127,7 @@ test("original artwork is byte-preserved", async () => {
 });
 test("generated raster and embedded-raster SVG outputs are reproducible", () => {
   const result = spawnSync(
-    "uv",
+    process.env.UV || "uv",
     [
       "run",
       "--cache-dir",
@@ -139,7 +139,11 @@ test("generated raster and embedded-raster SVG outputs are reproducible", () => 
     ],
     { encoding: "utf8" },
   );
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(
+    result.status,
+    0,
+    result.error?.message || result.stdout + result.stderr,
+  );
 });
 test("no user or repository default avatars are replaced", async () => {
   const paths = await files("custom/public/assets/img");
