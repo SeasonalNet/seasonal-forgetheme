@@ -166,7 +166,7 @@ jobs:
 
   release:
     needs: [regular, docker, security]
-    runs-on: [docker, normal, general]
+    runs-on: [docker, normal, builder]
     steps:
       - uses: actions/checkout@v6
         with:
