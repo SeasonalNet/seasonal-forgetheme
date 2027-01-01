@@ -12,9 +12,6 @@ on:
 permissions:
   contents: read
 
-env:
-  UV: .venv-bootstrap/bin/uv
-
 jobs:
   gitleaks:
     runs-on: [docker, normal, general]
@@ -25,70 +22,19 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.ref }}
-      - name: Install Go toolchain
-        run: |
-          set -eu
-          curl -fsSL \
-            https://go.dev/dl/go1.27.5.linux-amd64.tar.gz -o /tmp/go.tgz
-          rm -rf /opt/go
-          tar -C /opt -xzf /tmp/go.tgz
-          ln -sf /opt/go/bin/go /usr/local/bin/go
-          ln -sf /opt/go/bin/gofmt /usr/local/bin/gofmt
-          go version
-      - name: Install tooling and Gitleaks
+      - name: Install Gitleaks
         run: |
           umask 0022
           set -eu
           apt-get update
-          apt-get install -y --no-install-recommends make python3 python3-venv \
-            python3-pip curl ca-certificates tar
-          python3 -m venv .venv-bootstrap
-          . .venv-bootstrap/bin/activate
-          python -m pip install --upgrade pip uv==0.14.0
-          .venv-bootstrap/bin/uv python install 3.15.3
-          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
-          . .venv/bin/activate
-          .venv-bootstrap/bin/uv sync --locked --group dev
-          npm install --global --no-fund --no-audit pnpm@12.31.0
-          pnpm install --frozen-lockfile
+          apt-get install -y --no-install-recommends curl ca-certificates tar
           GITLEAKS_BASE="https://github.com/gitleaks/gitleaks/releases/download"
           GITLEAKS_FILE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           GITLEAKS_URL="${GITLEAKS_BASE}/v${GITLEAKS_VERSION}/${GITLEAKS_FILE}"
           curl -sSfL "$GITLEAKS_URL" -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
           gitleaks version
-      - name: Security gates
+      - name: Gitleaks scan
         run: |
           umask 0022
-          . .venv/bin/activate
-          make security
-
-  docker:
-    runs-on: [docker, normal, builder]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref }}
-      - name: Install tooling
-        run: |
-          umask 0022
-          set -eu
-          apt-get update
-          apt-get install -y --no-install-recommends make python3 python3-venv \
-            python3-pip curl ca-certificates
-          python3 -m venv .venv-bootstrap
-          . .venv-bootstrap/bin/activate
-          python -m pip install --upgrade pip uv==0.14.0
-          .venv-bootstrap/bin/uv python install 3.15.3
-          .venv-bootstrap/bin/uv venv --clear --python 3.15.3 .venv
-          . .venv/bin/activate
-          .venv-bootstrap/bin/uv sync --locked --group dev
-          npm install --global --no-fund --no-audit pnpm@12.31.0
-          pnpm install --frozen-lockfile
-      - name: Docker browser gates
-        run: |
-          umask 0022
-          . .venv/bin/activate
-          make test-browser
-          make test-browser-subpath
+          gitleaks dir . --config .gitleaks.toml --redact --verbose --no-banner

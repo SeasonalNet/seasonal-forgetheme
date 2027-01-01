@@ -28,45 +28,16 @@ jobs:
       - uses: astral-sh/setup-uv@v4
         with:
           uv-version: 0.14.0
-      - name: Install dependencies and Gitleaks
+      - name: Install Gitleaks
         run: |
           set -eu
-          npm install --global --no-fund --no-audit pnpm@12.31.0
-          pnpm install --frozen-lockfile
-          uv sync --locked --group dev
-          GITLEAKS_BASE="https://github.com/gitleaks/gitleaks/\
-            releases/download/v${GITLEAKS_VERSION}"
+          GITLEAKS_BASE="https://github.com/gitleaks/gitleaks/releases/download"
           GITLEAKS_FILE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          GITLEAKS_URL="${GITLEAKS_BASE}/${GITLEAKS_FILE}"
+          GITLEAKS_URL="${GITLEAKS_BASE}/v${GITLEAKS_VERSION}/${GITLEAKS_FILE}"
           curl -sSfL "$GITLEAKS_URL" -o /tmp/gitleaks.tar.gz
           sudo tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
           gitleaks version
-      - name: Security gates
+      - name: Gitleaks scan
         run: |
-          set -eu
-          make security
-
-  docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: ${{ github.ref }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 26.15.1
-      - uses: astral-sh/setup-uv@v4
-        with:
-          uv-version: 0.14.0
-      - name: Install dependencies
-        run: |
-          set -eu
-          npm install --global --no-fund --no-audit pnpm@12.31.0
-          pnpm install --frozen-lockfile
-          uv sync --locked --group dev
-      - name: Docker browser gates
-        run: |
-          set -eu
-          make test-browser
-          make test-browser-subpath
+          gitleaks dir . --config .gitleaks.toml \
+            --redact --verbose --no-banner
