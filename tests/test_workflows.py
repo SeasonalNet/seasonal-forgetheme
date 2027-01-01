@@ -69,8 +69,19 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn('needs: [regular, docker, security]', body, name)
             self.assertIn('make package', body, name)
             self.assertIn('dist/*', body, name)
-        self.assertIn('Create Forgejo release', text('.forgejo/workflows/release.yml'))
-        self.assertIn('gh release create', text('.github/workflows/release.yml'))
+        forgejo_release = text('.forgejo/workflows/release.yml')
+        github_release = text('.github/workflows/release.yml')
+        self.assertIn('Create Forgejo release', forgejo_release)
+        self.assertIn('gh release create', github_release)
+        self.assertIn(
+            'registry.lan.seasonalnet.org/seasonalnet/seasonal-forgetheme',
+            forgejo_release,
+        )
+        self.assertIn('ghcr.io/seasonalnet/seasonal-forgetheme', github_release)
+        for body in (forgejo_release, github_release):
+            self.assertIn('needs: [regular, docker, security]', body)
+            self.assertIn('docker push', body)
+            self.assertIn('Published OCI image:', body)
 
     def test_version_gate_in_ci(self):
         for name in (".forgejo/workflows/ci.yml", ".github/workflows/ci.yml"):

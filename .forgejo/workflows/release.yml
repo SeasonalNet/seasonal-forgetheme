@@ -188,6 +188,61 @@ jobs:
           npm install --global --no-fund --no-audit pnpm@12.31.0
           pnpm install --frozen-lockfile
           make package
+      - name: Install Docker CLI and Buildx
+        run: |
+          umask 0022
+          set -eu
+          apt-get update
+          apt-get install --yes --no-install-recommends ca-certificates curl
+          install -m 0755 -d /etc/apt/keyrings
+          curl -fsSL https://download.docker.com/linux/debian/gpg \
+            -o /etc/apt/keyrings/docker.asc
+          chmod a+r /etc/apt/keyrings/docker.asc
+          . /etc/os-release
+          test "$ID" = debian
+          printf '%s\n' \
+            "Types: deb" \
+            "URIs: https://download.docker.com/linux/debian" \
+            "Suites: $VERSION_CODENAME" \
+            "Components: stable" \
+            "Architectures: $(dpkg --print-architecture)" \
+            "Signed-By: /etc/apt/keyrings/docker.asc" \
+            > /etc/apt/sources.list.d/docker.sources
+          apt-get update
+          apt-get install --yes --no-install-recommends \
+            docker-ce-cli docker-buildx-plugin
+          docker version
+          docker buildx version
+      - name: Trust the SeasonalNet Harbor CA
+        run: umask 0022 && update-ca-certificates
+      - name: Log in to Harbor
+        env:
+          HARBOR_CI_USERNAME: ${{ secrets.HARBOR_CI_USERNAME }}
+          HARBOR_CI_PASSWORD: ${{ secrets.HARBOR_CI_PASSWORD }}
+        run: |
+          umask 0022
+          set -eu
+          printf '%s' "$HARBOR_CI_PASSWORD" | docker login \
+            registry.lan.seasonalnet.org \
+            --username "$HARBOR_CI_USERNAME" --password-stdin
+      - name: Build and publish OCI image
+        env:
+          IMAGE_REPOSITORY: >-
+            registry.lan.seasonalnet.org/seasonalnet/seasonal-forgetheme
+        run: |
+          umask 0022
+          set -eu
+          version="$(python3 tools/version.py --docker-tag)"
+          source_image="seasonal-forgetheme-deploy:${version}"
+          published_image="${IMAGE_REPOSITORY}:${version}"
+          make deploy-image
+          docker tag "$source_image" "$published_image"
+          docker push "$published_image"
+          digest_format='{{index .RepoDigests 0}}'
+          digest="$(
+            docker inspect --format="$digest_format" "$published_image"
+          )"
+          printf 'Published OCI image: %s\n' "$digest"
       - name: Create Forgejo release
         env:
           FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
