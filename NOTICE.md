@@ -14,7 +14,7 @@ The themes import Forgejo's served compiled CSS. That upstream CSS, JavaScript a
 
 Original work in this repository is licensed under GNU Affero General Public License version 3 only (`AGPL-3.0-only`); see the root `LICENSE`. This license applies to the repository-authored project content and does not relicense Forgejo or any other separately identified third-party material. Forgejo-derived template content remains subject to its upstream GPLv3 license above.
 
-The supplied SeasonalNet branding files have no accompanying public license. The owner authorized reuse/resizing for this implementation; that is not a general redistribution license or trademark grant. Confirm broader branding redistribution rights before publishing a public archive.
+The supplied SeasonalNet branding files and their generated copies are licensed under Creative Commons Attribution-ShareAlike 4.0 International; the complete license text is in `LICENSES/SeasonalNet-CC-BY-SA-4.0.txt` and the [official legal code](https://creativecommons.org/licenses/by-sa/4.0/legalcode). This license covers the artwork only and does not grant a trademark license.
 
 `seasonalnet-web` was consulted for identity, token values and the shared footer's layout/content. The footer is implemented in Go templates and CSS; no React source is bundled.
 

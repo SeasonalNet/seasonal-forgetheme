@@ -2,7 +2,7 @@
 
 ## SeasonalNet originals
 
-Owner-provided `~/Documents/branding-assets/new/`, copied unchanged into `assets/source/`. All four PNGs already have alpha transparency; BOW/WOB describes the artwork color, not a baked-in background. The owner approved implementation reuse and resizing. Public redistribution terms remain unresolved.
+Owner-provided `~/Documents/branding-assets/new/`, copied unchanged into `assets/source/`. All four PNGs already have alpha transparency; BOW/WOB describes the artwork color, not a baked-in background. The four SeasonalNet artworks and their generated copies are licensed under [CC BY-SA 4.0 International](../LICENSES/SeasonalNet-CC-BY-SA-4.0.txt). This does not grant a trademark license.
 
 | Original            | Size      | SHA-256                                                            |
 | ------------------- | --------- | ------------------------------------------------------------------ |

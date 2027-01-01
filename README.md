@@ -16,6 +16,7 @@ Mobile views: [dark](docs/screenshots/home-mobile-dark.png) · [light](docs/scre
 
 - `custom/`: merge into the operator-confirmed Forgejo CustomPath.
 - `assets/source/`: unchanged SeasonalNet artwork and separately licensed Forgejo logos.
+- [SeasonalNet artwork license](LICENSES/SeasonalNet-CC-BY-SA-4.0.txt): CC BY-SA 4.0 International.
 - `tools/`: reproducible asset generation, checks, disposable server fixture and local archive creation.
 - `tests/`: offline unit checks and real-server Playwright tests.
 - [Design](DESIGN.md), [asset provenance](docs/asset-manifest.md), [compatibility](docs/compatibility.md), [deployment](docs/deployment.md), [versioning](docs/versioning.md), and [validation status](docs/validation.md).
@@ -52,6 +53,6 @@ The first browser run requires Docker daemon access to build and run `docker/bro
 
 ## Licensing and distribution
 
-Original repository-authored code is licensed under GNU AGPL version 3 only; see [LICENSE](LICENSE). This does not relicense Forgejo or its copied template material, which remains under its upstream GPL version 3 license in `LICENSES/Forgejo-GPL-3.0.txt`, as explained in [NOTICE.md](NOTICE.md). Supplied branding artwork has no accompanying redistribution license. The owner approved its reuse/resizing for this implementation, not a general public license; resolve broader branding redistribution before publishing. No React implementation from `seasonalnet-web` was copied.
+Original repository-authored code is licensed under GNU AGPL version 3 only; see [LICENSE](LICENSE). This does not relicense Forgejo or its copied template material, which remains under its upstream GPL version 3 license in `LICENSES/Forgejo-GPL-3.0.txt`, as explained in [NOTICE.md](NOTICE.md). SeasonalNet branding artwork and its generated copies are licensed under Creative Commons Attribution-ShareAlike 4.0 International; see [LICENSES/SeasonalNet-CC-BY-SA-4.0.txt](LICENSES/SeasonalNet-CC-BY-SA-4.0.txt) and the asset manifest. This does not grant a trademark license. No React implementation from `seasonalnet-web` was copied.
 
 Forgejo calls template/resource customization unsupported. Pin the release, keep the override inventory small and rerun staging acceptance before every upgrade.
