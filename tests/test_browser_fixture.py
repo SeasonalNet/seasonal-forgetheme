@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,15 +14,26 @@ from tools import prepare_browser_fixture as FIXTURE
 class BrowserFixtureTests(unittest.TestCase):
     def test_download_is_verified_before_atomic_install(self):
         data = b"verified disposable fixture"
+        archive_buffer = io.BytesIO()
+        with tarfile.open(fileobj=archive_buffer, mode="w:gz") as archive:
+            member = tarfile.TarInfo(FIXTURE.CSS_MEMBER)
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
+        archive_data = archive_buffer.getvalue()
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / "nested" / "fixture.css"
 
             def opener(url, timeout):
                 self.assertEqual(url, FIXTURE.URL)
                 self.assertEqual(timeout, 30)
-                return io.BytesIO(data)
+                return io.BytesIO(archive_data)
 
-            with patch.object(FIXTURE, "SHA256", hashlib.sha256(data).hexdigest()):
+            with (
+                patch.object(FIXTURE, "SHA256", hashlib.sha256(data).hexdigest()),
+                patch.object(
+                    FIXTURE, "ARCHIVE_SHA256", hashlib.sha256(archive_data).hexdigest()
+                ),
+            ):
                 FIXTURE.prepare(destination, opener)
             self.assertEqual(destination.read_bytes(), data)
             self.assertEqual(destination.stat().st_mode & 0o777, 0o644)
