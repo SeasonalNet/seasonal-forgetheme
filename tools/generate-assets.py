@@ -73,8 +73,14 @@ def main():
     for name, data in outputs().items():
         path = TARGET / name
         if args.check:
-            if not path.is_file() or path.read_bytes() != data:
-                raise RuntimeError(f"Generated asset is stale: {path.relative_to(ROOT)}")
+            actual = path.read_bytes() if path.is_file() else None
+            if actual != data:
+                expected_hash = hashlib.sha256(data).hexdigest()
+                actual_hash = hashlib.sha256(actual).hexdigest() if actual is not None else "missing"
+                raise RuntimeError(
+                    f"Generated asset is stale: {path.relative_to(ROOT)} "
+                    f"(expected sha256={expected_hash}, actual sha256={actual_hash})"
+                )
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)

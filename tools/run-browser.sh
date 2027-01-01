@@ -13,6 +13,12 @@ CONTAINER=""
 mkdir -p "$CACHE" "$ARTIFACTS"
 uid=$(id -u)
 gid=$(id -g)
+# Forgejo Docker jobs run as root, but Forgejo refuses to start as root.
+# Use the official Playwright image's pwuser identity in that case.
+if [ "$uid" -eq 0 ]; then
+    uid=1001
+    gid=1001
+fi
 
 trap 'if [ -n "$CONTAINER" ]; then "$DOCKER" rm "$CONTAINER" >/dev/null 2>&1 || :; fi' EXIT HUP INT TERM
 
