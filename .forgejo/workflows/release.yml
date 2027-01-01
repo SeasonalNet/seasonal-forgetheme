@@ -266,9 +266,9 @@ jobs:
             -d "{\"tag_name\":\"${TAG}\",\"name\":\"${TAG}\"}" \
             | python3 -c 'import json, sys; print(json.load(sys.stdin)["id"])')"
           for asset in dist/*; do
+            asset_name="$(basename "${asset}")"
             curl -fsS -X POST \
               -H "Authorization: token ${FORGEJO_TOKEN}" \
               -F "attachment=@${asset}" \
-              "${API}/repos/${REPO}/releases/${release_id}/assets?name=\
-              $(basename "${asset}")"
+              "${API}/repos/${REPO}/releases/${release_id}/assets?name=${asset_name}"
           done
